@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>RehabMotion Clean-Room Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf2f1; --surface:#ffffff; --surface2:#f4f8f7; --ink:#12262b; --muted:#5b6f73;
+  --line:#d5e0dd; --teal:#0b7a75; --teal-dark:#075e5a; --teal-soft:#e0f0ed;
+  --lime:#9ed65a; --coral:#e4572e; --amber:#c47f0a; --amber-soft:#fdf0da;
+  --stage:#0a222b; --stage-line:rgba(255,255,255,.14);
+  --shadow:0 10px 30px rgba(10,40,45,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1619; --surface:#132227; --surface2:#182a30; --ink:#e9f2f0; --muted:#9db4b0;
+    --line:#263d42; --teal:#2ec4b6; --teal-dark:#2ec4b6; --teal-soft:#173a3a;
+    --amber-soft:#3a2d12; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 64px}
+a{color:var(--teal-dark);font-weight:700}
+button,select,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* ---------- intro ---------- */
+.intro{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:end;padding:14px 2px 20px}
+.intro h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.04;margin:0 0 10px;letter-spacing:-.02em;font-weight:800}
+.intro h1 .accent{color:var(--teal)}
+.intro p{margin:0;color:var(--muted);font-size:1.05rem;max-width:62ch}
+.intro-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.intro-side h2{font-size:.95rem;margin:0 0 8px}
+.intro-side p{font-size:.92rem}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:700}
+.pill b{color:var(--teal-dark)}
+
+/* ---------- prototype layout ---------- */
+.proto{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stage-card{padding:14px}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 4px 12px;flex-wrap:wrap}
+.stage-head h2{margin:0;font-size:1.05rem}
+.stage-head .sub{color:var(--muted);font-size:.88rem}
+.status-pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:800;background:var(--teal-soft);color:var(--teal-dark)}
+.status-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.status-pill.warn{background:var(--amber-soft);color:var(--amber)}
+.status-pill.warn .dot{background:var(--amber)}
+.stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;aspect-ratio:4/4.6;max-height:760px;margin:0 auto;width:100%}
+.stage canvas.main{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.stage-overlay{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.overlay-box{background:rgba(6,26,33,.78);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;backdrop-filter:blur(4px)}
+.overlay-box .big{font-family:"IBM Plex Mono",monospace;font-size:1.7rem;font-weight:600;line-height:1}
+.overlay-box .lbl{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#b9d4d0}
+.overlay-box.right{text-align:right;font-size:.85rem}
+.stage-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.tag{background:rgba(6,26,33,.72);color:#d9ebe8;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:700;white-space:nowrap}
+@media (max-width:480px){.tag{font-size:.72rem;padding:4px 8px}}
+.cue{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--teal-soft);color:var(--ink);font-weight:700;display:flex;gap:10px;align-items:center}
+.cue.warn{background:var(--amber-soft)}
+.cue svg{flex:0 0 auto}
+.trace{margin-top:14px}
+.trace-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}
+.trace-head h3{margin:0;font-size:.95rem}
+.trace-head span{color:var(--muted);font-size:.85rem}
+#traceCanvas{width:100%;height:118px;display:block;background:var(--surface2);border:1px solid var(--line);border-radius:12px}
+
+/* ---------- controls ---------- */
+.panel{padding:18px}
+.panel h2{margin:0 0 4px;font-size:1.05rem}
+.panel .hint{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.group-label{font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.group-label:first-of-type{margin-top:0}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;font-weight:800;padding:8px 6px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(10,40,45,.12)}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-btn{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;min-height:76px}
+.ex-btn .name{font-weight:800;display:block;line-height:1.25}
+.ex-btn .meta{color:var(--muted);font-size:.82rem;display:block;margin-top:4px}
+.ex-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.slider-row{display:flex;align-items:center;gap:14px}
+.slider-row input[type=range]{flex:1;accent-color:var(--teal);height:36px}
+.slider-val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.15rem;min-width:74px;text-align:right}
+.range-note{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-top:-4px}
+.angle-hero{display:flex;align-items:baseline;gap:14px;margin-top:6px}
+.angle-hero .now{font-family:"IBM Plex Mono",monospace;font-size:3rem;font-weight:600;line-height:1}
+.angle-hero .of{color:var(--muted);font-weight:700}
+.progress{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.progress > div{height:100%;width:0%;background:var(--teal);border-radius:999px;transition:width .12s linear}
+.progress.done > div{background:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:1.45rem;font-weight:600;line-height:1.1}
+.stat .k{color:var(--muted);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;padding:10px 16px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;flex:1}
+.btn.primary:hover{background:var(--teal-dark)}
+.btn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal)}
+.joints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.joint{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}
+.joint .k{font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.joint .v{font-family:"IBM Plex Mono",monospace;font-size:1.1rem;font-weight:600}
+.joint.sel{border-color:var(--teal);background:var(--teal-soft)}
+.privacy-note{margin-top:16px;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+/* ---------- content sections ---------- */
+section.block{margin-top:44px}
+section.block > h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.01em;margin:0 0 8px}
+section.block > .lede{color:var(--muted);max-width:78ch;margin:0 0 20px}
+.boundary{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.boundary .card{padding:18px}
+.boundary h3{margin:0 0 10px;font-size:1rem}
+.boundary ul{margin:0;padding-left:20px}
+.boundary li{margin:6px 0}
+.boundary .no{border-color:var(--amber)}
+.rows{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:1.1fr 1.3fr .7fr;gap:16px;padding:16px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{background:var(--surface2);font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row h3{margin:0 0 4px;font-size:1rem}
+.row p{margin:0;color:var(--muted);font-size:.93rem}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:800;background:var(--teal-soft);color:var(--teal-dark)}
+.badge.beta{background:var(--amber-soft);color:var(--amber)}
+.badge.plan{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.pipeline{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.pipe{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.pipe .n{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:600;font-size:.85rem}
+.pipe h3{margin:4px 0 6px;font-size:.98rem}
+.pipe p{margin:0;color:var(--muted);font-size:.88rem}
+.pipe-arrow{align-self:center;color:var(--muted);font-weight:800}
+.joint-map{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.joint-map .card{padding:18px}
+.joint-map h3{margin:0 0 10px;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.85rem;font-weight:700}
+.chip.derived{border-style:dashed;color:var(--muted)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.phase .n{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-weight:600}
+.phase h3{margin:6px 0 8px;font-size:1.02rem}
+.phase ul{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.phase li{margin:5px 0}
+.phase .exit{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.88rem}
+.phase .exit b{color:var(--teal-dark)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two-col .card{padding:18px}
+.two-col h3{margin:0 0 10px}
+.two-col ul{margin:0;padding-left:20px;color:var(--muted)}
+.two-col li{margin:6px 0}
+.two-col li b{color:var(--ink)}
+pre.code{background:var(--stage);color:#d9ebe8;border-radius:14px;padding:18px;overflow:hidden;white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono",monospace;font-size:.86rem;line-height:1.6;margin:0}
+.safety{border:1.5px solid var(--amber);background:var(--amber-soft);border-radius:var(--radius);padding:18px}
+.safety h3{margin:0 0 8px}
+.safety p{margin:6px 0}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--stage);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:980px){
+  .proto{grid-template-columns:1fr}
+  .intro{grid-template-columns:1fr}
+  .joint-map{grid-template-columns:1fr}
+  .two-col,.boundary{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 56px}
+  .stage{aspect-ratio:4/5}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .joints{grid-template-columns:repeat(2,1fr)}
+  .ex-grid{grid-template-columns:1fr 1fr}
+  .row{grid-template-columns:1fr;gap:8px}
+  .row.head{display:none}
+  .angle-hero .now{font-size:2.4rem}
+  .pipe-arrow{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <div>
+      <h1>RehabMotion<br><span class="accent">motion capture for home rehab</span></h1>
+      <p>A clean-room prototype inspired by the public description of PolyU&rsquo;s SMCAR: a phone camera tracks body joints, measures range of motion, counts repetitions and gives live visual feedback &mdash; no wearables, no sensors. Try the synthetic subject below, or switch to your own camera.</p>
+      <div class="pills">
+        <span class="pill"><b>22</b> tracked joints</span>
+        <span class="pill"><b>0</b> wearables</span>
+        <span class="pill">On-device processing</span>
+        <span class="pill">Therapist-set targets</span>
+      </div>
+    </div>
+    <aside class="intro-side">
+      <h2>Clean-room boundary</h2>
+      <p>Built only from PolyU&rsquo;s public announcement. No SMCAR code, assets, branding or interface were copied or decompiled. RehabMotion is an independent design by a physiotherapist, for evaluation &mdash; not a medical device.</p>
+      <p style="margin-top:8px"><a href="#analysis">Read the analysis &amp; build plan &darr;</a></p>
+    </aside>
+  </header>
+
+  <!-- ================= PROTOTYPE ================= -->
+  <main class="proto" id="prototype">
+    <div class="card stage-card">
+      <div class="stage-head">
+        <div>
+          <h2 id="stageTitle">Shoulder abduction &mdash; right</h2>
+          <div class="sub" id="stageSub">Front view &middot; mirrored, as in a selfie camera</div>
+        </div>
+        <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Tracking</span></span>
+      </div>
+
+      <div class="stage" id="stage">
+        <video id="camVideo" playsinline muted></video>
+        <canvas class="main" id="stageCanvas" width="720" height="828" aria-label="Skeleton tracking view"></canvas>
+        <div class="stage-top">
+          <span class="tag" id="modeTag">Synthetic demo subject</span>
+          <span class="tag mono" id="confTag">confidence &mdash;</span>
+        </div>
+        <div class="stage-overlay">
+          <div class="overlay-box">
+            <div class="lbl" id="overlayJoint">Right shoulder</div>
+            <div class="big"><span id="overlayAngle">0&deg;</span></div>
+          </div>
+          <div class="overlay-box right">
+            <div class="lbl">Target</div>
+            <div class="mono" style="font-size:1.2rem" id="overlayTarget">120&deg;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cue" id="cueBox" role="status">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="cueText">Raise the arm slowly toward the dashed target line.</span>
+      </div>
+
+      <div class="trace">
+        <div class="trace-head"><h3>Live angle trace</h3><span>last 12 seconds &middot; dashed = target</span></div>
+        <canvas id="traceCanvas" width="900" height="236" aria-label="Chart of joint angle over time"></canvas>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <h2>Prescription</h2>
+      <p class="hint">What a therapist would set before the session. The demo subject follows it; your camera measures you against the same targets.</p>
+
+      <div class="group-label">Input</div>
+      <div class="seg" role="group" aria-label="Input mode">
+        <button id="modeDemo" aria-pressed="true">Demo subject</button>
+        <button id="modeCamera" aria-pressed="false">My camera</button>
+      </div>
+
+      <div class="group-label">Exercise</div>
+      <div class="ex-grid" id="exGrid"></div>
+
+      <div class="group-label">Side</div>
+      <div class="seg" role="group" aria-label="Side">
+        <button id="sideR" aria-pressed="true">Right</button>
+        <button id="sideL" aria-pressed="false">Left</button>
+      </div>
+
+      <div class="group-label">Target angle</div>
+      <div class="slider-row">
+        <input type="range" id="targetSlider" min="20" max="170" step="5" value="120" aria-label="Target angle in degrees">
+        <span class="slider-val" id="targetVal">120&deg;</span>
+      </div>
+      <div class="range-note"><span id="targetMin">20&deg;</span><span id="targetHint">typical prescribed range</span><span id="targetMax">170&deg;</span></div>
+
+      <div class="group-label">Repetitions in set</div>
+      <div class="seg" role="group" aria-label="Repetitions in set" id="goalSeg">
+        <button data-goal="5" aria-pressed="false">5 reps</button>
+        <button data-goal="10" aria-pressed="true">10 reps</button>
+        <button data-goal="15" aria-pressed="false">15 reps</button>
+      </div>
+
+      <div class="group-label">Current angle</div>
+      <div class="angle-hero">
+        <span class="now" id="angleNow">0&deg;</span>
+        <span class="of">of <span id="angleTarget">120&deg;</span> target<br><span id="anglePct" class="mono">0%</span> of range</span>
+      </div>
+      <div class="progress" id="progressBar"><div></div></div>
+
+      <div class="stats">
+        <div class="stat"><div class="v" id="statReps">0<span style="color:var(--muted);font-size:1rem">/10</span></div><div class="k">Reps</div></div>
+        <div class="stat"><div class="v" id="statBest">&mdash;</div><div class="k">Best peak</div></div>
+        <div class="stat"><div class="v" id="statAvg">&mdash;</div><div class="k">Avg peak</div></div>
+        <div class="stat"><div class="v" id="statPartial">0</div><div class="k">Partial reps</div></div>
+      </div>
+
+      <p style="color:var(--muted);font-size:.85rem;margin:10px 0 0">A rep counts when its peak reaches at least 92% of the target; smaller efforts are recorded as partial reps.</p>
+      <div class="actions">
+        <button class="btn primary" id="playBtn">Pause</button>
+        <button class="btn" id="resetBtn">Reset set</button>
+        <button class="btn" id="soundBtn" aria-pressed="false">Rep sound</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportBtn">Export session JSON</button>
+        <button class="btn" id="copyBtn">Copy summary</button>
+      </div>
+
+      <div class="group-label">All measured joints</div>
+      <div class="joints" id="jointGrid"></div>
+
+      <p class="privacy-note" id="privacyNote">Demo mode uses a synthetic skeleton generated in this page. Camera mode runs pose estimation on your device; video frames are not uploaded by this page. Only the pose model files load from a public CDN.</p>
+    </div>
+  </main>
+
+  <!-- ================= ANALYSIS ================= -->
+  <section class="block" id="analysis">
+    <h2>Clean-room analysis of SMCAR</h2>
+    <p class="lede">On 22 December 2026 the Hong Kong Polytechnic University announced SMCAR (Smart Motion Capture App for Rehabilitation), led by Prof. Kenneth Fong and named a CES 2027 Innovation Awards Honoree in Digital Health. The announcement is short, so the honest analysis is: three public claims, and everything else is our own engineering inference.</p>
+    <div class="boundary">
+      <div class="card">
+        <h3>What PolyU publicly states</h3>
+        <ul>
+          <li><b>No wearables:</b> body movement is captured and analysed from a mobile device alone, without extra sensors.</li>
+          <li><b>Real-time AI feedback:</b> 22 body joints are tracked, with instant visual guidance during exercises.</li>
+          <li><b>Recovery monitoring:</b> joint movement is measured automatically and progress tracked, giving therapists objective data to personalise treatment.</li>
+          <li><b>Setting:</b> designed to move rehabilitation from hospital and clinic into the home.</li>
+        </ul>
+        <p style="margin:12px 0 0"><a href="https://www.polyu.edu.hk/rio/news/2026/20261222---polyu-innovation-spotlight-smcar/" target="_blank" rel="noopener">PolyU announcement (source)</a></p>
+      </div>
+      <div class="card no">
+        <h3>What we deliberately did not do</h3>
+        <ul>
+          <li>No decompiling, reverse-engineering or inspecting any SMCAR binary &mdash; none was used or needed.</li>
+          <li>No copied code, model weights, exercise content, interface, name or branding.</li>
+          <li>No accuracy claims borrowed from PolyU. Every number RehabMotion shows must be validated by us, against a goniometer, before it is claimed.</li>
+          <li>The 22-joint set below is our own clinical selection, not a reconstruction of theirs.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>From public claim to working module</h2>
+    <p class="lede">Each public capability maps to a module we can build with commodity, openly licensed pose estimation. Status reflects this page, honestly.</p>
+    <div class="rows">
+      <div class="row head"><span>Public capability</span><span>RehabMotion module</span><span>Status here</span></div>
+      <div class="row">
+        <div><h3>Camera-only capture</h3><p>Everyday phone or laptop camera, no sensors to buy, charge or strap on.</p></div>
+        <p>Browser camera capture with framing guides, distance and full-body-in-frame checks before a set starts.</p>
+        <div><span class="badge beta">Camera beta</span></div>
+      </div>
+      <div class="row">
+        <div><h3>22-joint tracking</h3><p>Whole-body skeleton, not a single limb.</p></div>
+        <p>MediaPipe Pose returns 33 landmarks on-device; we map them to a 22-joint clinical skeleton (below), with derived neck, sternum and pelvis points.</p>
+        <div><span class="badge">Working</span></div>
+      </div>
+      <div class="row">
+        <div><h3>Instant visual guidance</h3><p>Feedback during the movement, not after it.</p></div>
+        <p>AR-style overlay: skeleton, dashed target line, progress arc at the working joint, plain-language cues and compensation flags (e.g. trunk lean).</p>
+        <div><span class="badge">Working</span></div>
+      </div>
+      <div class="row">
+        <div><h3>Automatic joint measurement</h3><p>Objective ROM instead of eyeballing.</p></div>
+        <p>Angle engine with clinically defined zero positions, smoothing, a hysteresis rep counter, and peak / average / partial-rep statistics per set.</p>
+        <div><span class="badge">Working</span></div>
+      </div>
+      <div class="row">
+        <div><h3>Progress tracking for therapists</h3><p>Data to personalise the next session.</p></div>
+        <p>Session record with per-rep peaks, exportable as JSON today; therapist dashboard, prescription and trend charts are the next build phase.</p>
+        <div><span class="badge beta">Export only</span></div>
+      </div>
+      <div class="row">
+        <div><h3>Home rehabilitation</h3><p>Care beyond the clinic walls.</p></div>
+        <p>Needs accounts, prescribed programmes, reminders, adherence reporting and clinical governance &mdash; planned, not faked in this prototype.</p>
+        <div><span class="badge plan">Planned</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Architecture</h2>
+    <p class="lede">One pipeline serves both the synthetic demo and the real camera: the demo generates joint coordinates, the camera estimates them, and everything downstream &mdash; angles, reps, cues, export &mdash; is identical code. That is what makes the demo a genuine test of the measurement logic.</p>
+    <div class="pipeline">
+      <div class="pipe"><div class="n">01</div><h3>Capture</h3><p>Front camera, mirrored view, framing and lighting checks.</p></div>
+      <div class="pipe-arrow">&rarr;</div>
+      <div class="pipe"><div class="n">02</div><h3>Pose estimation</h3><p>MediaPipe Pose (BlazePose) on-device, 33 landmarks per frame.</p></div>
+      <div class="pipe-arrow">&rarr;</div>
+      <div class="pipe"><div class="n">03</div><h3>22-joint mapping</h3><p>Clinical skeleton; derived neck, sternum, pelvis; confidence per joint.</p></div>
+      <div class="pipe-arrow">&rarr;</div>
+      <div class="pipe"><div class="n">04</div><h3>Quality gate</h3><p>Smoothing, visibility thresholds, &ldquo;step back / more light&rdquo; prompts instead of bad numbers.</p></div>
+      <div class="pipe-arrow">&rarr;</div>
+      <div class="pipe"><div class="n">05</div><h3>Angle &amp; rep engine</h3><p>Defined zero positions, target thresholds, hysteresis counting, compensation flags.</p></div>
+      <div class="pipe-arrow">&rarr;</div>
+      <div class="pipe"><div class="n">06</div><h3>Feedback &amp; record</h3><p>Overlay, cues, live trace; session JSON for therapist review.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Our 22-joint clinical skeleton</h2>
+    <p class="lede">Chosen for rehabilitation measurement: enough points for shoulder, elbow, hip and knee angles plus trunk-lean compensation, without finger landmarks that add noise. Dashed chips are derived from neighbouring landmarks.</p>
+    <div class="joint-map">
+      <div class="card">
+        <h3>Head &amp; trunk (6)</h3>
+        <div class="chips">
+          <span class="chip">Nose</span><span class="chip">Right ear</span><span class="chip">Left ear</span>
+          <span class="chip derived">Neck</span><span class="chip derived">Sternum</span><span class="chip derived">Pelvis</span>
+        </div>
+        <p style="color:var(--muted);margin:12px 0 0">Trunk lean is measured pelvis&rarr;neck against vertical &mdash; the classic compensation when a stiff shoulder is pushed overhead.</p>
+      </div>
+      <div class="card">
+        <h3>Arms (6)</h3>
+        <div class="chips">
+          <span class="chip">R shoulder</span><span class="chip">R elbow</span><span class="chip">R wrist</span>
+          <span class="chip">L shoulder</span><span class="chip">L elbow</span><span class="chip">L wrist</span>
+        </div>
+        <p style="color:var(--muted);margin:12px 0 0">Shoulder angle is measured from the arm resting at the side (0&deg;); elbow flexion from a straight arm (0&deg;).</p>
+      </div>
+      <div class="card">
+        <h3>Legs (10)</h3>
+        <div class="chips">
+          <span class="chip">R hip</span><span class="chip">R knee</span><span class="chip">R ankle</span><span class="chip">R heel</span><span class="chip">R toes</span>
+          <span class="chip">L hip</span><span class="chip">L knee</span><span class="chip">L ankle</span><span class="chip">L heel</span><span class="chip">L toes</span>
+        </div>
+        <p style="color:var(--muted);margin:12px 0 0">Hip abduction from neutral standing; knee flexion from a straight leg. Heel/toe points give ankle angle and foot-flat checks later.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Exercise library &mdash; starter set</h2>
+    <p class="lede">Four movements cover the four measured joints and both camera views. Camera position is part of the prescription: a knee angle measured from the front is not the same measurement as from the side, and the app must say so.</p>
+    <div class="rows">
+      <div class="row head"><span>Exercise</span><span>Setup &amp; cue</span><span>Typical target</span></div>
+      <div class="row">
+        <div><h3>Shoulder abduction</h3><p>Front view, full body in frame.</p></div>
+        <p>Raise the arm out to the side, thumb up. Flag trunk lean beyond 12&deg; as compensation, not achievement.</p>
+        <div class="mono">90&ndash;150&deg;</div>
+      </div>
+      <div class="row">
+        <div><h3>Elbow flexion</h3><p>Front view, upper arm at the side.</p></div>
+        <p>Bend the elbow, hand toward shoulder, without swinging the trunk. Useful post-immobilisation when every 10&deg; matters.</p>
+        <div class="mono">100&ndash;140&deg;</div>
+      </div>
+      <div class="row">
+        <div><h3>Hip abduction</h3><p>Front view, hold a chair for balance.</p></div>
+        <p>Move the leg out to the side, toes pointing forward. Small angles, so smoothing and a steady pelvis matter more than speed.</p>
+        <div class="mono">25&ndash;45&deg;</div>
+      </div>
+      <div class="row">
+        <div><h3>Sit-to-stand</h3><p>Side view, chair against a wall.</p></div>
+        <p>Stand up and sit down slowly. Knee flexion peak plus rep count doubles as a functional lower-limb test.</p>
+        <div class="mono">80&ndash;100&deg;</div>
+      </div>
+      <div class="row">
+        <div><h3>Planned next</h3><p>Same engine, new definitions.</p></div>
+        <p>Shoulder flexion (side view), knee extension in sitting, heel raises, single-leg balance sway, cervical rotation &mdash; each needs its own view, zero definition and validation.</p>
+        <div><span class="badge plan">Planned</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Build plan</h2>
+    <p class="lede">Finishable in stages, each stage shippable and testable on its own. Nothing here needs a research lab &mdash; it needs disciplined measurement.</p>
+    <div class="phases">
+      <div class="phase">
+        <div class="n">Phase 0 &middot; done here</div>
+        <h3>Measurement prototype</h3>
+        <ul>
+          <li>Synthetic subject + shared angle/rep engine</li>
+          <li>Camera mode with on-device pose estimation</li>
+          <li>Targets, cues, trace, session JSON export</li>
+        </ul>
+        <p class="exit"><b>Exit:</b> rep counting and angles behave identically on synthetic and camera input.</p>
+      </div>
+      <div class="phase">
+        <div class="n">Phase 1</div>
+        <h3>Camera hardening</h3>
+        <ul>
+          <li>Framing, distance and lighting pre-checks</li>
+          <li>Confidence gating; freeze rather than guess</li>
+          <li>Test matrix: phones, rooms, clothing, body types</li>
+        </ul>
+        <p class="exit"><b>Exit:</b> stable tracking at 2&ndash;3 m in ordinary home lighting.</p>
+      </div>
+      <div class="phase">
+        <div class="n">Phase 2</div>
+        <h3>Therapist side</h3>
+        <ul>
+          <li>Prescribe exercise, side, target, reps, tempo</li>
+          <li>Patient list, session history, ROM trend charts</li>
+          <li>Notes and target progression between visits</li>
+        </ul>
+        <p class="exit"><b>Exit:</b> a therapist can set Monday&rsquo;s programme and see Friday&rsquo;s peaks.</p>
+      </div>
+      <div class="phase">
+        <div class="n">Phase 3</div>
+        <h3>Home programme</h3>
+        <ul>
+          <li>Patient accounts, reminders, adherence streaks</li>
+          <li>Pain / effort check-in before and after sets</li>
+          <li>Offline sessions with later sync</li>
+        </ul>
+        <p class="exit"><b>Exit:</b> a patient completes a week unsupervised, safely.</p>
+      </div>
+      <div class="phase">
+        <div class="n">Phase 4</div>
+        <h3>Validation &amp; governance</h3>
+        <ul>
+          <li>Goniometer comparison study (protocol below)</li>
+          <li>Privacy review, consent, data retention rules</li>
+          <li>Regulatory scoping before any clinical claim</li>
+        </ul>
+        <p class="exit"><b>Exit:</b> published error bounds per exercise &mdash; or the claim is dropped.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="two-col">
+      <div class="card">
+        <h3>Validation protocol (before any accuracy claim)</h3>
+        <ul>
+          <li><b>Reference:</b> universal goniometer, same session, same movement, therapist blinded to app reading.</li>
+          <li><b>Design:</b> 20+ participants across age and body type; 3 trials per exercise per side; two camera distances.</li>
+          <li><b>Report:</b> mean absolute error and limits of agreement per joint &mdash; a single &ldquo;95% accurate&rdquo; figure is marketing, not measurement.</li>
+          <li><b>Goal to test, not a claim:</b> mean error under 5&deg; for shoulder/elbow in the prescribed view.</li>
+          <li><b>Failure log:</b> every lost-tracking event recorded with cause (light, occlusion, loose clothing, out of frame).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Known limits of camera measurement</h3>
+        <ul>
+          <li><b>2D projection:</b> rotation out of the camera plane shrinks the apparent angle. View instructions are part of the measurement.</li>
+          <li><b>Occlusion:</b> the far-side limb in side view is estimated, not seen &mdash; measure the near side.</li>
+          <li><b>Loose clothing</b> and low light degrade landmark placement; the quality gate must refuse, not invent.</li>
+          <li><b>Compensation</b> flags are prompts for a therapist to look, not automatic judgements of &ldquo;bad form&rdquo;.</li>
+          <li><b>Pain is not measurable</b> by camera. The patient&rsquo;s report always overrides the target.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Repository structure</h2>
+    <p class="lede">A clean-room repo that keeps the measurement engine testable without a camera &mdash; synthetic skeletons are unit tests, not just a demo.</p>
+    <pre class="code">rehabmotion/
+  apps/
+    web/            # this prototype: demo + camera, canvas overlay
+    therapist/      # Phase 2 dashboard (prescription, trends)
+  packages/
+    skeleton/       # 33-landmark &rarr; 22-joint mapping, derived points
+    angles/         # joint definitions, zero positions, smoothing
+    reps/           # hysteresis rep counter, partial-rep logic
+    exercises/      # library: view, target range, cues, flags
+  tests/
+    synthetic/      # generated skeletons with known angles
+    validation/     # goniometer study data + analysis scripts
+  docs/
+    clean-room.md   # sources used, boundary, what was not copied
+    measurement.md  # per-exercise definitions and error bounds</pre>
+  </section>
+
+  <section class="block">
+    <div class="safety">
+      <h3>Safety &amp; scope</h3>
+      <p>RehabMotion is a prototype for evaluation and discussion. It does not diagnose, prescribe or replace a physiotherapist. If you try the camera mode: use a stable chair for balance exercises, keep the floor clear, move within a comfortable range, and stop if you feel pain, dizziness or unusual shortness of breath. Targets shown are examples &mdash; your own programme should come from your treating therapist.</p>
+      <p>Camera frames are processed on your device in this page and are not uploaded or stored. Exported JSON contains only angles, reps and timestamps that you choose to download.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>RehabMotion clean-room prototype &middot; Independent design informed by the public PolyU SMCAR announcement of 22 December 2026 &middot; Not affiliated with The Hong Kong Polytechnic University &middot; Pose estimation: MediaPipe Pose (open source) &middot; Synthetic demo data only &mdash; no patient data.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var rad=function(d){return d*Math.PI/180};
+var deg=function(r){return r*180/Math.PI};
+var lerp=function(a,b,t){return a+(b-a)*t};
+
+/* ---------------- configuration ---------------- */
+var EXERCISES={
+  shoulder:{name:"Shoulder abduction",joint:"shoulder",view:"Front view · mirrored, as in a selfie camera",
+    meta:"Front view · arm out to side",target:120,min:40,max:170,rest:14,
+    raise:"Raise the arm out to the side, thumb up.",hold:"Target reached — hold briefly.",lower:"Lower the arm slowly.",start:"Arm at your side. Raise it out to the side when ready."},
+  elbow:{name:"Elbow flexion",joint:"elbow",view:"Front view · mirrored, upper arm at your side",
+    meta:"Front view · hand to shoulder",target:120,min:40,max:145,rest:4,
+    raise:"Bend the elbow, hand toward your shoulder.",hold:"Target reached — hold briefly.",lower:"Straighten the elbow slowly.",start:"Arm straight at your side. Bend the elbow when ready."},
+  hip:{name:"Hip abduction",joint:"hip",view:"Front view · mirrored, hold a chair for balance",
+    meta:"Front view · leg out to side",target:35,min:15,max:60,rest:2,
+    raise:"Move the leg out to the side, toes forward.",hold:"Target reached — hold briefly.",lower:"Bring the leg back slowly.",start:"Stand tall holding support. Move the leg out to the side."},
+  knee:{name:"Sit-to-stand",joint:"knee",view:"Side view · chair against a wall, near leg measured",
+    meta:"Side view · chair stand",target:90,min:40,max:115,rest:4,
+    raise:"Sit back slowly toward the chair.",hold:"Deepest point — now stand up tall.",lower:"Stand up tall, squeezing the thighs.",start:"Stand in front of the chair. Sit back slowly when ready."}
+};
+var state={
+  mode:"demo",exercise:"shoulder",side:"R",target:120,goal:10,
+  running:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  sound:false,phaseTime:0,cycle:0,displayAngle:14,prevAngle:14,velocity:0,
+  reps:0,partial:0,peaks:[],currentPeak:0,aboveLow:false,completed:false,
+  points:null,confidence:0.95,lean:0,camFresh:false,startedAt:Date.now()
+};
+var trace=[],lastTracePush=0,lastCue="",lastStatus="";
+
+/* ---------------- geometry ---------------- */
+function P(x,y,v){return{x:x,y:y,v:(v===undefined?0.97:v)}}
+function sub(a,b){return{x:a.x-b.x,y:a.y-b.y}}
+function angleBetween(u,v){
+  var du=Math.hypot(u.x,u.y),dv=Math.hypot(v.x,v.y);
+  if(!du||!dv)return 0;
+  return deg(Math.acos(clamp((u.x*v.x+u.y*v.y)/(du*dv),-1,1)));
+}
+function interior(a,b,c){return angleBetween(sub(a,b),sub(c,b))}
+function signOf(side){return side==="R"?-1:1} /* mirrored view: subject right on screen left */
+
+function jointAngle(pts,side,joint){
+  var s=signOf(side);
+  if(joint==="shoulder")return angleBetween(sub(pts[side+"_hip"],pts[side+"_shoulder"]),sub(pts[side+"_elbow"],pts[side+"_shoulder"]));
+  if(joint==="elbow")return 180-interior(pts[side+"_shoulder"],pts[side+"_elbow"],pts[side+"_wrist"]);
+  if(joint==="hip"){var d=sub(pts[side+"_knee"],pts[side+"_hip"]);return deg(Math.atan2(s*d.x,d.y));}
+  if(joint==="knee")return 180-interior(pts[side+"_hip"],pts[side+"_knee"],pts[side+"_ankle"]);
+  return 0;
+}
+function trunkLean(pts){
+  var d=sub(pts.neck,pts.pelvis);
+  return Math.abs(deg(Math.atan2(d.x,-d.y)));
+}
+
+/* ---------------- synthetic subject ---------------- */
+function basePoints(){
+  return{
+    nose:P(.5,.235),R_ear:P(.464,.246),L_ear:P(.536,.246),
+    neck:P(.5,.33),sternum:P(.5,.415),pelvis:P(.5,.54),
+    R_shoulder:P(.405,.345),L_shoulder:P(.595,.345),
+    R_elbow:P(.372,.50),L_elbow:P(.628,.50),
+    R_wrist:P(.358,.645),L_wrist:P(.642,.645),
+    R_hip:P(.435,.545),L_hip:P(.565,.545),
+    R_knee:P(.43,.745),L_knee:P(.57,.745),
+    R_ankle:P(.425,.94),L_ankle:P(.575,.94),
+    R_heel:P(.437,.956),L_heel:P(.563,.956),
+    R_foot:P(.388,.961),L_foot:P(.612,.961)
+  };
+}
+function shiftTop(pts,dx){
+  var f={nose:1,R_ear:1,L_ear:1,neck:.82,sternum:.45,R_shoulder:.7,L_shoulder:.7};
+  for(var k in f)pts[k].x+=dx*f[k];
+}
+function demoPoints(angle,cycle){
+  var ex=state.exercise,side=state.side,s=signOf(side),pts;
+  if(ex==="knee")return profilePoints(angle);
+  pts=basePoints();
+  var prog=clamp((angle-EXERCISES[ex].rest)/Math.max(1,state.target-EXERCISES[ex].rest),0,1);
+  if(ex==="shoulder"){
+    var leanStrong=(cycle%3===2);
+    var lean=clamp((angle-102)/60,0,1)*(leanStrong?0.062:0.02);
+    shiftTop(pts,-s*lean);
+    var sh=pts[side+"_shoulder"],hipP=pts[side+"_hip"];
+    var trunkA=Math.atan2(hipP.y-sh.y,hipP.x-sh.x);
+    var armA=trunkA-s*rad(angle);
+    pts[side+"_elbow"]=P(sh.x+Math.cos(armA)*.16,sh.y+Math.sin(armA)*.16);
+    var armA2=trunkA-s*rad(Math.max(0,angle-6)),el=pts[side+"_elbow"];
+    pts[side+"_wrist"]=P(el.x+Math.cos(armA2)*.15,el.y+Math.sin(armA2)*.15);
+  }else if(ex==="elbow"){
+    var sh2=pts[side+"_shoulder"];
+    sh2.y-=0.012*clamp((angle-100)/40,0,1); /* slight shoulder hike near end range */
+    var phiU=rad(13);
+    pts[side+"_elbow"]=P(sh2.x+s*Math.sin(phiU)*.16,sh2.y+Math.cos(phiU)*.16);
+    var phiF=rad(13-angle),el2=pts[side+"_elbow"];
+    pts[side+"_wrist"]=P(el2.x+s*Math.sin(phiF)*.15,el2.y+Math.cos(phiF)*.15);
+  }else if(ex==="hip"){
+    shiftTop(pts,-s*0.02*prog);
+    pts.pelvis.x-=s*0.01*prog;pts.R_hip.x-=s*0.01*prog;pts.L_hip.x-=s*0.01*prog;
+    var hip=pts[side+"_hip"],ah=rad(angle);
+    var dir={x:s*Math.sin(ah),y:Math.cos(ah)};
+    pts[side+"_knee"]=P(hip.x+dir.x*.205,hip.y+dir.y*.205);
+    var kn=pts[side+"_knee"];
+    pts[side+"_ankle"]=P(kn.x+dir.x*.20,kn.y+dir.y*.20);
+    var an=pts[side+"_ankle"];
+    pts[side+"_heel"]=P(an.x-s*.008,an.y+.015);
+    pts[side+"_foot"]=P(an.x+s*.04,an.y+.019);
+  }
+  return pts;
+}
+function profilePoints(angle){
+  /* solve the interpolation factor so measured knee flexion matches the
+     intended angle, instead of approximating it */
+  function flexAt(t){
+    var hip={x:lerp(.475,.435,t),y:lerp(.545,.71,t)};
+    var knee={x:lerp(.485,.62,t),y:lerp(.745,.76,t)};
+    var ankle={x:.48,y:.94};
+    return 180-interior(hip,knee,ankle);
+  }
+  var lo=0,hi=1;
+  for(var i=0;i<16;i++){var mid=(lo+hi)/2;if(flexAt(mid)<angle)lo=mid;else hi=mid;}
+  var t=(lo+hi)/2;
+  var near=state.side,far=(near==="R"?"L":"R");
+  function mix(a,b){return P(lerp(a[0],b[0],t),lerp(a[1],b[1],t))}
+  var hip=mix([.475,.545],[.435,.71]),knee=mix([.485,.745],[.62,.76]),ankle=P(.48,.94);
+  var pts={};
+  pts.pelvis=P(hip.x-.012,hip.y);
+  pts.sternum=mix([.475,.415],[.515,.45]);
+  pts.neck=mix([.475,.33],[.545,.375]);
+  pts.nose=mix([.488,.235],[.568,.29]);
+  var ear=mix([.47,.246],[.55,.3]),sh=mix([.47,.345],[.54,.39]),
+      el=mix([.445,.50],[.585,.50]),wr=mix([.44,.645],[.69,.52]);
+  pts[near+"_ear"]=ear;pts[near+"_shoulder"]=sh;pts[near+"_elbow"]=el;pts[near+"_wrist"]=wr;
+  pts[near+"_hip"]=hip;pts[near+"_knee"]=knee;pts[near+"_ankle"]=ankle;
+  pts[near+"_heel"]=P(ankle.x-.013,.956);pts[near+"_foot"]=P(ankle.x+.047,.959);
+  function farPt(p){return P(p.x-.03,p.y+.011,0.72)}
+  pts[far+"_ear"]=farPt(ear);pts[far+"_shoulder"]=farPt(sh);pts[far+"_elbow"]=farPt(el);pts[far+"_wrist"]=farPt(wr);
+  pts[far+"_hip"]=farPt(hip);pts[far+"_knee"]=farPt(knee);pts[far+"_ankle"]=farPt(ankle);
+  pts[far+"_heel"]=farPt(pts[near+"_heel"]);pts[far+"_foot"]=farPt(pts[near+"_foot"]);
+  return pts;
+}
+var VARIATION=[-3,4,-10,2,6,-6,0,3,-12,5];
+function demoRawAngle(){
+  var ex=EXERCISES[state.exercise],dur=3400;
+  var cycle=Math.floor(state.phaseTime/dur),ph=(state.phaseTime%dur)/dur;
+  state.cycle=cycle;
+  var peak=clamp(state.target+VARIATION[cycle%VARIATION.length],ex.rest+5,ex.max+8);
+  var prof;
+  if(ph<0.38){var u=ph/0.38;prof=u*u*(3-2*u);}
+  else if(ph<0.52)prof=1;
+  else if(ph<0.90){var u2=(ph-0.52)/0.38;prof=1-u2*u2*(3-2*u2);}
+  else prof=0;
+  return ex.rest+(peak-ex.rest)*prof;
+}
+
+/* ---------------- rep engine ---------------- */
+function thresholds(){
+  var ex=EXERCISES[state.exercise];
+  return{high:state.target*0.92,low:ex.rest+(state.target-ex.rest)*0.28,
+         mid:ex.rest+(state.target-ex.rest)*0.55};
+}
+function updateReps(angle){
+  if(state.completed)return;
+  var th=thresholds();
+  if(angle>th.low){state.aboveLow=true;state.currentPeak=Math.max(state.currentPeak,angle);}
+  else if(state.aboveLow){
+    state.aboveLow=false;
+    if(state.currentPeak>th.mid){
+      var full=state.currentPeak>=th.high;
+      state.peaks.push({peak:Math.round(state.currentPeak),full:full,at:new Date().toISOString()});
+      if(full){state.reps++;beep(880);}else{state.partial++;beep(520);}
+      if(state.reps>=state.goal){
+        state.completed=true;
+        if(state.mode==="demo")state.running=false;
+        syncPlayBtn();toast("Set complete — "+state.reps+" reps. Export or reset to go again.");
+      }
+      syncStats();
+    }
+    state.currentPeak=0;
+  }
+}
+var audioCtx=null;
+function beep(freq){
+  if(!state.sound)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+    o.frequency.value=freq;o.type="sine";
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.18);
+  }catch(e){}
+}
+
+/* ---------------- stage drawing ---------------- */
+var stage=$("stage"),canvas=$("stageCanvas"),ctx=canvas.getContext("2d");
+function resizeStage(){
+  var r=stage.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.max(320,Math.round(r.width*dpr));
+  canvas.height=Math.max(380,Math.round(r.height*dpr));
+}
+window.addEventListener("resize",resizeStage);
+
+var SEGMENTS=[
+ ["neck","sternum","torso"],["sternum","pelvis","torso"],
+ ["R_shoulder","L_shoulder","torso"],["R_hip","L_hip","torso"],
+ ["neck","R_shoulder","torso"],["neck","L_shoulder","torso"],
+ ["pelvis","R_hip","torso"],["pelvis","L_hip","torso"],
+ ["nose","R_ear","head"],["nose","L_ear","head"],["R_ear","neck","head"],["L_ear","neck","head"],
+ ["R_shoulder","R_elbow","R_arm"],["R_elbow","R_wrist","R_arm"],
+ ["L_shoulder","L_elbow","L_arm"],["L_elbow","L_wrist","L_arm"],
+ ["R_hip","R_knee","R_leg"],["R_knee","R_ankle","R_leg"],["R_ankle","R_heel","R_leg"],["R_heel","R_foot","R_leg"],["R_ankle","R_foot","R_leg"],
+ ["L_hip","L_knee","L_leg"],["L_knee","L_ankle","L_leg"],["L_ankle","L_heel","L_leg"],["L_heel","L_foot","L_leg"],["L_ankle","L_foot","L_leg"]
+];
+function selectedGroup(){
+  var j=EXERCISES[state.exercise].joint;
+  return state.side+((j==="shoulder"||j==="elbow")?"_arm":"_leg");
+}
+function selectedJointKey(){
+  var j=EXERCISES[state.exercise].joint;
+  return state.side+"_"+j;
+}
+function drawStage(pts,angle){
+  var W=canvas.width,H=canvas.height,sc=W/720;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#0a222b";ctx.fillRect(0,0,W,H);
+  if(state.mode==="camera"&&cam.videoReady){
+    var v=$("camVideo"),vw=v.videoWidth,vh=v.videoHeight;
+    if(vw&&vh){
+      var scale=Math.max(W/vw,H/vh),dw=vw*scale,dh=vh*scale;
+      ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
+      ctx.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);ctx.restore();
+      ctx.fillStyle="rgba(6,26,33,.42)";ctx.fillRect(0,0,W,H);
+    }
+  }else{
+    ctx.fillStyle="rgba(255,255,255,.055)";
+    for(var gx=36;gx<W;gx+=44*sc+18)for(var gy=36;gy<H;gy+=44*sc+18){
+      ctx.beginPath();ctx.arc(gx,gy,1.6*sc+0.6,0,7);ctx.fill();
+    }
+  }
+  /* framing guide + floor */
+  ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.6*sc;ctx.setLineDash([8*sc,7*sc]);
+  ctx.beginPath();
+  var fx=W*.055,fy=H*.035,fw=W*.89,fh=H*.925,r=18*sc;
+  ctx.moveTo(fx+r,fy);ctx.lineTo(fx+fw-r,fy);ctx.arcTo(fx+fw,fy,fx+fw,fy+r,r);
+  ctx.lineTo(fx+fw,fy+fh-r);ctx.arcTo(fx+fw,fy+fh,fx+fw-r,fy+fh,r);
+  ctx.lineTo(fx+r,fy+fh);ctx.arcTo(fx,fy+fh,fx,fy+fh-r,r);
+  ctx.lineTo(fx,fy+r);ctx.arcTo(fx,fy,fx+r,fy,r);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle="rgba(255,255,255,.18)";
+  ctx.beginPath();ctx.moveTo(W*.08,H*.962);ctx.lineTo(W*.92,H*.962);ctx.stroke();
+  if(!pts)return;
+  function X(p){return p.x*W} function Y(p){return p.y*H}
+  /* ground shadow */
+  var midAnkle=(pts.R_ankle.x+pts.L_ankle.x)/2;
+  ctx.fillStyle="rgba(0,0,0,.32)";
+  ctx.beginPath();ctx.ellipse(midAnkle*W,H*.963,W*.17,H*.016,0,0,7);ctx.fill();
+  /* target arc + dashed ray */
+  drawTarget(pts,angle,W,H,sc);
+  var sel=selectedGroup(),sideView=state.exercise==="knee";
+  ctx.lineCap="round";ctx.lineJoin="round";
+  SEGMENTS.forEach(function(seg){
+    var a=pts[seg[0]],b=pts[seg[1]];if(!a||!b)return;
+    var isSel=seg[2]===sel;
+    var far=sideView&&seg[2].charAt(0)!==state.side&&(seg[2].indexOf("_arm")>0||seg[2].indexOf("_leg")>0);
+    ctx.strokeStyle=isSel?"#9ed65a":(far?"rgba(190,220,215,.38)":(seg[2]==="torso"?"#e8f4f1":"#7fd1c8"));
+    ctx.lineWidth=(seg[2]==="torso"?10:isSel?9:7)*sc;
+    ctx.beginPath();ctx.moveTo(X(a),Y(a));ctx.lineTo(X(b),Y(b));ctx.stroke();
+  });
+  /* head */
+  ctx.strokeStyle="#e8f4f1";ctx.lineWidth=6*sc;
+  ctx.beginPath();ctx.arc(X(pts.nose),Y(pts.nose)-H*.012,W*.047,0,7);ctx.stroke();
+  /* joints */
+  var selKey=selectedJointKey();
+  for(var k in pts){
+    var p=pts[k],isSel=k===selKey;
+    ctx.fillStyle=isSel?"#e4572e":"#ffffff";
+    ctx.strokeStyle=isSel?"#ffd9cc":"rgba(10,34,43,.65)";ctx.lineWidth=2*sc;
+    ctx.beginPath();ctx.arc(X(p),Y(p),(isSel?10:6)*sc,0,7);ctx.fill();ctx.stroke();
+  }
+  /* side labels */
+  ctx.fillStyle="rgba(255,255,255,.85)";ctx.font="700 "+Math.round(15*sc+4)+"px Manrope,sans-serif";
+  ctx.textAlign="center";
+  if(!sideView){
+    ctx.fillText("R",X(pts.R_shoulder)-26*sc,Y(pts.R_shoulder)-14*sc);
+    ctx.fillText("L",X(pts.L_shoulder)+26*sc,Y(pts.L_shoulder)-14*sc);
+  }
+  /* angle label near selected joint */
+  var jp=pts[selKey],label=Math.round(angle)+"°";
+  ctx.font="600 "+Math.round(19*sc+5)+"px 'IBM Plex Mono',monospace";
+  var tw=ctx.measureText(label).width+22*sc,lx=clamp(X(jp)+34*sc,tw/2+6,W-tw/2-6),ly=clamp(Y(jp)-30*sc,26,H-20);
+  ctx.fillStyle="rgba(6,26,33,.85)";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-17*sc,tw,34*sc,9*sc);else ctx.rect(lx-tw/2,ly-17*sc,tw,34*sc);
+  ctx.fill();
+  ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.fillText(label,lx,ly+1);ctx.textBaseline="alphabetic";
+}
+function drawTarget(pts,angle,W,H,sc){
+  var ex=state.exercise,side=state.side,s=signOf(side);
+  var centerKey=selectedJointKey(),c=pts[centerKey];if(!c)return;
+  var restA,delta;
+  if(ex==="shoulder"||ex==="hip"){restA=Math.PI/2;delta=-s*rad(state.target);}
+  else if(ex==="elbow"){
+    var phi=rad(13);restA=Math.atan2(Math.cos(phi),s*Math.sin(phi));delta=s*rad(state.target);
+  }else{restA=-Math.PI/2;delta=-rad(state.target*0.82);}
+  var cx=c.x*W,cy=c.y*H,R=64*sc+22;
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=3*sc;ctx.setLineDash([6*sc,6*sc]);
+  ctx.beginPath();ctx.arc(cx,cy,R,restA,restA+delta,delta<0);ctx.stroke();
+  var ta=restA+delta;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ta)*(R+34*sc),cy+Math.sin(ta)*(R+34*sc));ctx.stroke();
+  ctx.setLineDash([]);
+  var frac=clamp(angle/Math.max(1,state.target),0,1);
+  ctx.strokeStyle="#9ed65a";ctx.lineWidth=6*sc;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(cx,cy,R,restA,restA+delta*frac,delta<0);ctx.stroke();
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.arc(cx+Math.cos(ta)*(R+34*sc),cy+Math.sin(ta)*(R+34*sc),5*sc,0,7);ctx.fill();
+}
+
+/* ---------------- trace chart ---------------- */
+var traceCanvas=$("traceCanvas"),tctx=traceCanvas.getContext("2d");
+function drawTrace(now){
+  var W=traceCanvas.width,H=traceCanvas.height;
+  tctx.clearRect(0,0,W,H);
+  var dark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var ymax=Math.max(60,state.target*1.18);
+  trace.forEach(function(p){ymax=Math.max(ymax,p.a*1.08)});
+  function yFor(a){return H-18-(a/ymax)*(H-44)}
+  tctx.strokeStyle=dark?"rgba(255,255,255,.12)":"rgba(18,38,43,.12)";tctx.lineWidth=1;
+  [0,.5,1].forEach(function(f){
+    var y=yFor(ymax*f);tctx.beginPath();tctx.moveTo(44,y);tctx.lineTo(W-14,y);tctx.stroke();
+    tctx.fillStyle=dark?"#9db4b0":"#5b6f73";tctx.font="22px 'IBM Plex Mono',monospace";tctx.textAlign="right";
+    tctx.fillText(Math.round(ymax*f)+"°",38,y+7);
+  });
+  /* target line */
+  tctx.strokeStyle="#e4572e";tctx.lineWidth=2.5;tctx.setLineDash([9,7]);
+  tctx.beginPath();tctx.moveTo(44,yFor(state.target));tctx.lineTo(W-14,yFor(state.target));tctx.stroke();
+  tctx.setLineDash([]);
+  tctx.fillStyle="#e4572e";tctx.textAlign="right";tctx.font="600 22px 'IBM Plex Mono',monospace";
+  tctx.fillText("target "+state.target+"°",W-18,yFor(state.target)-9);
+  if(trace.length<2)return;
+  var t1=now,t0=now-12000;
+  function xFor(t){return 44+((t-t0)/12000)*(W-58)}
+  tctx.beginPath();
+  trace.forEach(function(p,i){
+    var x=xFor(p.t),y=yFor(p.a);
+    if(i===0)tctx.moveTo(x,y);else tctx.lineTo(x,y);
+  });
+  tctx.strokeStyle=dark?"#2ec4b6":"#0b7a75";tctx.lineWidth=4;tctx.lineJoin="round";tctx.stroke();
+  tctx.lineTo(xFor(trace[trace.length-1].t),H-18);tctx.lineTo(xFor(trace[0].t),H-18);tctx.closePath();
+  tctx.fillStyle=dark?"rgba(46,196,182,.16)":"rgba(11,122,117,.13)";tctx.fill();
+  var last=trace[trace.length-1];
+  tctx.fillStyle=dark?"#2ec4b6":"#0b7a75";
+  tctx.beginPath();tctx.arc(xFor(last.t),yFor(last.a),7,0,7);tctx.fill();
+}
+
+/* ---------------- camera (MediaPipe Pose, classic build) ---------------- */
+var cam={stream:null,model:null,busy:false,lastSend:0,lastPoseAt:0,points:null,videoReady:false,starting:false};
+function loadScript(src){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=resolve;s.onerror=function(){reject(new Error("Could not load "+src))};
+    document.head.appendChild(s);
+  });
+}
+function landmarksToPoints(lm){
+  function pt(i){return P(1-lm[i].x,lm[i].y,lm[i].visibility===undefined?0.9:lm[i].visibility)}
+  function mid(a,b){return P((a.x+b.x)/2,(a.y+b.y)/2,(a.v+b.v)/2)}
+  var pts={
+    nose:pt(0),L_ear:pt(7),R_ear:pt(8),
+    L_shoulder:pt(11),R_shoulder:pt(12),L_elbow:pt(13),R_elbow:pt(14),
+    L_wrist:pt(15),R_wrist:pt(16),L_hip:pt(23),R_hip:pt(24),
+    L_knee:pt(25),R_knee:pt(26),L_ankle:pt(27),R_ankle:pt(28),
+    L_heel:pt(29),R_heel:pt(30),L_foot:pt(31),R_foot:pt(32)
+  };
+  pts.neck=mid(pts.L_shoulder,pts.R_shoulder);
+  pts.pelvis=mid(pts.L_hip,pts.R_hip);
+  pts.sternum=mid(pts.neck,pts.pelvis);
+  return pts;
+}
+function smoothPoints(next){
+  if(!cam.points)return next;
+  var out={};
+  for(var k in next){
+    var p=cam.points[k]||next[k];
+    out[k]=P(lerp(p.x,next[k].x,.55),lerp(p.y,next[k].y,.55),next[k].v);
+  }
+  return out;
+}
+function startCamera(){
+  if(cam.starting||cam.stream)return;
+  cam.starting=true;
+  setStatus("Starting camera…",true);
+  setCue("Allow camera access, then step back so your whole body is in the dashed frame.",true);
+  var video=$("camVideo");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:960}},audio:false})
+  .then(function(stream){
+    cam.stream=stream;video.srcObject=stream;
+    return video.play();
+  })
+  .then(function(){
+    cam.videoReady=true;
+    if(window.Pose)return null;
+    return loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js");
+  })
+  .then(function(){
+    if(!cam.model){
+      cam.model=new window.Pose({locateFile:function(f){
+        return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;
+      }});
+      cam.model.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,
+        minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+      cam.model.onResults(function(res){
+        cam.busy=false;
+        if(res.poseLandmarks&&res.poseLandmarks.length){
+          cam.points=smoothPoints(landmarksToPoints(res.poseLandmarks));
+          cam.lastPoseAt=performance.now();
+        }
+      });
+    }
+    cam.starting=false;
+    setStatus("Camera on",false);
+    toast("Camera on — processing stays on this device.");
+  })
+  .catch(function(err){
+    cam.starting=false;stopCameraTracks();
+    state.mode="demo";syncModeButtons();
+    setStatus("Camera unavailable",true);
+    setCue("Camera could not start ("+(err&&err.name?err.name:"error")+"). Demo subject restored — check permission and try again.",true);
+    toast("Camera unavailable — demo subject restored.");
+  });
+}
+function stopCameraTracks(){
+  if(cam.stream){cam.stream.getTracks().forEach(function(t){t.stop()});cam.stream=null;}
+  cam.videoReady=false;cam.points=null;
+  var v=$("camVideo");if(v)v.srcObject=null;
+}
+function pumpCamera(now){
+  if(state.mode!=="camera"||!cam.model||!cam.videoReady||cam.busy)return;
+  if(now-cam.lastSend<40)return;
+  var v=$("camVideo");
+  if(v.readyState<2)return;
+  cam.lastSend=now;cam.busy=true;
+  try{
+    var p=cam.model.send({image:v});
+    if(p&&p.catch)p.catch(function(){cam.busy=false});
+  }catch(e){cam.busy=false;}
+}
+
+/* ---------------- UI sync ---------------- */
+var jointCells={};
+function buildJointGrid(){
+  var grid=$("jointGrid");grid.innerHTML="";jointCells={};
+  [["R","shoulder"],["L","shoulder"],["R","elbow"],["L","elbow"],
+   ["R","hip"],["L","hip"],["R","knee"],["L","knee"]].forEach(function(pair){
+    var d=document.createElement("div");d.className="joint";
+    d.innerHTML='<div class="k">'+pair[0]+" "+pair[1]+'</div><div class="v">—</div>';
+    grid.appendChild(d);jointCells[pair[0]+"_"+pair[1]]={box:d,val:d.querySelector(".v")};
+  });
+}
+function buildExerciseGrid(){
+  var grid=$("exGrid");grid.innerHTML="";
+  Object.keys(EXERCISES).forEach(function(key){
+    var ex=EXERCISES[key],b=document.createElement("button");
+    b.className="ex-btn";b.dataset.ex=key;
+    b.setAttribute("aria-pressed",key===state.exercise?"true":"false");
+    b.innerHTML='<span class="name">'+ex.name+'</span><span class="meta">'+ex.meta+"</span>";
+    b.addEventListener("click",function(){selectExercise(key)});
+    grid.appendChild(b);
+  });
+}
+function setStatus(text,warn){
+  if(text===lastStatus)return;lastStatus=text;
+  $("statusText").textContent=text;
+  $("statusPill").className="status-pill"+(warn?" warn":"");
+}
+function setCue(text,warn){
+  if(text===lastCue&&!warn)return;
+  lastCue=text;$("cueText").textContent=text;
+  $("cueBox").className="cue"+(warn?" warn":"");
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400);
+}
+function syncModeButtons(){
+  $("modeDemo").setAttribute("aria-pressed",state.mode==="demo"?"true":"false");
+  $("modeCamera").setAttribute("aria-pressed",state.mode==="camera"?"true":"false");
+  $("modeTag").textContent=state.mode==="demo"?"Synthetic demo subject":"Camera · on-device";
+}
+function syncPlayBtn(){$("playBtn").textContent=state.running?"Pause":(state.completed?"Resume":"Start");}
+function syncStats(){
+  $("statReps").innerHTML=state.reps+'<span style="color:var(--muted);font-size:1rem">/'+state.goal+"</span>";
+  $("statPartial").textContent=state.partial;
+  if(state.peaks.length){
+    var vals=state.peaks.map(function(p){return p.peak});
+    $("statBest").textContent=Math.max.apply(null,vals)+"°";
+    $("statAvg").textContent=Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length)+"°";
+  }else{$("statBest").textContent="—";$("statAvg").textContent="—";}
+}
+function syncPrescription(){
+  var ex=EXERCISES[state.exercise];
+  $("stageTitle").textContent=ex.name+" — "+(state.side==="R"?"right":"left");
+  $("stageSub").textContent=ex.view;
+  $("overlayJoint").textContent=(state.side==="R"?"Right ":"Left ")+ex.joint;
+  $("overlayTarget").textContent=state.target+"°";
+  $("angleTarget").textContent=state.target+"°";
+  $("targetVal").textContent=state.target+"°";
+  $("targetMin").textContent=ex.min+"°";$("targetMax").textContent=ex.max+"°";
+  var slider=$("targetSlider");
+  slider.min=ex.min;slider.max=ex.max;slider.value=state.target;
+  $("sideR").setAttribute("aria-pressed",state.side==="R"?"true":"false");
+  $("sideL").setAttribute("aria-pressed",state.side==="L"?"true":"false");
+  document.querySelectorAll(".ex-btn").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.ex===state.exercise?"true":"false");
+  });
+  Object.keys(jointCells).forEach(function(k){
+    jointCells[k].box.className="joint"+(k===state.side+"_"+ex.joint?" sel":"");
+  });
+  syncStats();
+}
+function resetSession(keepRunning){
+  state.reps=0;state.partial=0;state.peaks=[];state.currentPeak=0;
+  state.aboveLow=false;state.completed=false;state.phaseTime=0;state.cycle=0;
+  state.displayAngle=EXERCISES[state.exercise].rest;state.prevAngle=state.displayAngle;
+  state.startedAt=Date.now();trace=[];lastCue="";
+  if(!keepRunning)state.running=true;
+  syncPlayBtn();syncStats();
+}
+function selectExercise(key){
+  state.exercise=key;state.target=EXERCISES[key].target;
+  resetSession();syncPrescription();
+  setCue(EXERCISES[key].start,false);
+}
+function selectSide(side){
+  if(state.side===side)return;
+  state.side=side;resetSession();syncPrescription();
+}
+
+/* ---------------- controls ---------------- */
+$("modeDemo").addEventListener("click",function(){
+  if(state.mode==="demo")return;
+  state.mode="demo";stopCameraTracks();syncModeButtons();resetSession();
+  setStatus("Tracking",false);toast("Demo subject on.");
+});
+$("modeCamera").addEventListener("click",function(){
+  if(state.mode==="camera")return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("This browser does not expose a camera here — demo subject stays on.");return;
+  }
+  state.mode="camera";syncModeButtons();resetSession();
+  startCamera();
+});
+$("sideR").addEventListener("click",function(){selectSide("R")});
+$("sideL").addEventListener("click",function(){selectSide("L")});
+$("targetSlider").addEventListener("input",function(e){
+  state.target=parseInt(e.target.value,10);syncPrescription();
+});
+$("goalSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-goal]");if(!b)return;
+  state.goal=parseInt(b.dataset.goal,10);
+  document.querySelectorAll("#goalSeg button").forEach(function(x){
+    x.setAttribute("aria-pressed",x===b?"true":"false");
+  });
+  if(state.reps<state.goal)state.completed=false;
+  syncStats();
+});
+$("playBtn").addEventListener("click",function(){
+  if(state.completed&&!state.running){state.completed=false;}
+  state.running=!state.running;syncPlayBtn();
+});
+$("resetBtn").addEventListener("click",function(){
+  resetSession();toast("Set reset.");
+});
+$("soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.setAttribute("aria-pressed",state.sound?"true":"false");
+  if(state.sound)beep(880);
+});
+function sessionSummary(){
+  var ex=EXERCISES[state.exercise];
+  var vals=state.peaks.map(function(p){return p.peak});
+  return{
+    app:"RehabMotion clean-room prototype",
+    exportedAt:new Date().toISOString(),
+    mode:state.mode==="demo"?"synthetic demo":"camera on-device",
+    exercise:ex.name,side:state.side==="R"?"right":"left",
+    targetDeg:state.target,goalReps:state.goal,
+    completedReps:state.reps,partialReps:state.partial,
+    bestPeakDeg:vals.length?Math.max.apply(null,vals):null,
+    averagePeakDeg:vals.length?Math.round(vals.reduce(function(a,b){return a+b},0)/vals.length):null,
+    repPeaks:state.peaks,
+    note:"Prototype measurement only. Not a medical record or diagnosis."
+  };
+}
+$("exportBtn").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(sessionSummary(),null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="rehabmotion-session.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Session JSON downloaded.");
+});
+$("copyBtn").addEventListener("click",function(){
+  var s=sessionSummary();
+  var text="RehabMotion — "+s.exercise+" ("+s.side+"), target "+s.targetDeg+"°: "+
+    s.completedReps+"/"+s.goalReps+" reps, "+s.partialReps+" partial, best "+
+    (s.bestPeakDeg===null?"—":s.bestPeakDeg+"°")+", average "+
+    (s.averagePeakDeg===null?"—":s.averagePeakDeg+"°")+" ("+s.mode+").";
+  function done(){toast("Summary copied.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){toast(text);}
+    ta.remove();
+  }
+});
+
+/* ---------------- main loop ---------------- */
+var lastFrame=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(60,now-lastFrame);lastFrame=now;
+  var ex=EXERCISES[state.exercise],pts=null,rawAngle=state.displayAngle,fresh=true;
+
+  if(state.mode==="demo"){
+    if(state.running)state.phaseTime+=dt;
+    rawAngle=demoRawAngle();
+    pts=demoPoints(rawAngle,state.cycle);
+    /* tiny tracking jitter, like a real estimator */
+    var t=now/1000,i=0;
+    for(var k in pts){pts[k].x+=Math.sin(t*7+i*1.7)*0.0012;pts[k].y+=Math.cos(t*6.3+i*2.1)*0.0012;i++;}
+    state.confidence=0.93+0.04*Math.sin(t*1.3);
+    state.camFresh=true;
+  }else{
+    pumpCamera(now);
+    pts=cam.points;
+    fresh=!!pts&&(now-cam.lastPoseAt<700);
+    state.camFresh=fresh;
+    if(pts){
+      rawAngle=jointAngle(pts,state.side,ex.joint);
+      var keys=[state.side+"_shoulder",state.side+"_elbow",state.side+"_hip",state.side+"_knee"];
+      state.confidence=keys.reduce(function(a,k){return a+(pts[k]?pts[k].v:0)},0)/keys.length;
+    }
+  }
+
+  if(pts&&fresh){
+    var measured=jointAngle(pts,state.side,ex.joint);
+    var alpha=state.mode==="demo"?Math.min(1,dt/70):Math.min(1,dt/90);
+    state.prevAngle=state.displayAngle;
+    state.displayAngle+=(measured-state.displayAngle)*alpha;
+    state.velocity=dt>0?(state.displayAngle-state.prevAngle)/(dt/1000):0;
+    state.lean=trunkLean(pts);
+    state.points=pts;
+    if(state.running)updateReps(state.displayAngle);
+  }
+
+  /* trace */
+  if(state.running&&fresh&&now-lastTracePush>60){
+    trace.push({t:now,a:state.displayAngle});lastTracePush=now;
+  }
+  while(trace.length&&trace[0].t<now-12500)trace.shift();
+
+  drawStage(state.points,state.displayAngle);
+  drawTrace(now);
+  updateReadouts(fresh);
+}
+var lastShownAngle=-1;
+function updateReadouts(fresh){
+  var ex=EXERCISES[state.exercise],a=state.displayAngle,rounded=Math.round(a);
+  if(rounded!==lastShownAngle){
+    lastShownAngle=rounded;
+    $("overlayAngle").textContent=rounded+"°";
+    $("angleNow").textContent=rounded+"°";
+    var pct=clamp(Math.round(a/state.target*100),0,100);
+    $("anglePct").textContent=pct+"%";
+    var bar=$("progressBar");
+    bar.firstElementChild.style.width=pct+"%";
+    bar.className="progress"+(pct>=92?" done":"");
+  }
+  $("confTag").textContent=fresh?("confidence "+Math.round(state.confidence*100)+"%"):"no pose detected";
+  if(state.points){
+    Object.keys(jointCells).forEach(function(k){
+      var parts=k.split("_");
+      var isSelJoint=(parts[0]===state.side&&parts[1]===ex.joint);
+      jointCells[k].val.textContent=Math.round(isSelJoint?a:jointAngle(state.points,parts[0],parts[1]))+"°";
+    });
+  }
+  /* status + cue */
+  var th=thresholds();
+  if(state.completed){
+    setStatus("Set complete",false);
+    setCue("Set complete: "+state.reps+" of "+state.goal+" reps at "+state.target+"°. Export the session or reset for another set.",false);
+  }else if(state.mode==="camera"&&!fresh){
+    setStatus(cam.starting?"Starting camera…":"Searching for you",true);
+    if(!cam.starting)setCue("Step back until your whole body is inside the dashed frame, facing the light.",true);
+  }else if(!state.running){
+    setStatus("Paused",true);
+    setCue("Paused. Press Start when you are ready.",false);
+  }else{
+    setStatus("Tracking",false);
+    if(state.lean>10&&a>th.mid&&state.exercise==="shoulder"){
+      setCue("Trunk is leaning to help the arm up. Reduce the target or accept a smaller, cleaner range.",true);
+    }else if(a>=state.target){
+      setCue(ex.hold,false);
+    }else if(a>=th.high){
+      setCue("Almost there — a few degrees more to reach "+state.target+"°.",false);
+    }else if(state.velocity>6&&a>th.low){
+      setCue(ex.raise,false);
+    }else if(state.velocity<-6&&a>th.low){
+      setCue(ex.lower,false);
+    }else if(a<=th.low){
+      setCue(ex.start,false);
+    }
+  }
+}
+
+/* ---------------- init ---------------- */
+buildExerciseGrid();
+buildJointGrid();
+syncModeButtons();
+syncPrescription();
+resetSession(true);
+state.running=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+syncPlayBtn();
+resizeStage();
+setTimeout(resizeStage,60);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
